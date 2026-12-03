@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anindir</title>
+<link rel="icon" href="/simge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/stil.css">
+</head>
+<body>
+<header>
+  <div class="logo"><img src="/simge.svg" alt=""><span>Ani<b>ndir</b></span></div>
+  <nav class="sekmeler">
+    <button class="sekme aktif" data-sekme="indir" title="İndir (1)">İndir</button>
+    <button class="sekme" data-sekme="liste" title="İndirilenler (2)">İndirilenler <span class="sayac" id="sayac" hidden></span></button>
+  </nav>
+  <div class="ust-sag">
+    <button class="tel-hap" id="telHap" title="iPhone'daki VLC'ye bağlan"><span class="nokta"></span><span id="telYazi">iPhone'u bağla</span></button>
+    <button class="btn sade ikon" id="ayarBtn" title="Ayarlar" data-ikon="ayar"></button>
+    <button class="btn sade ikon" id="kapatBtn" title="Anindir'i kapat" data-ikon="guc"></button>
+  </div>
+  <div id="genelIlerleme"></div>
+</header>
+
+<main>
+  <!-- ======================= İndir ======================= -->
+  <section id="sekme-indir">
+    <form class="ara" id="araForm">
+      <span class="ik" data-ikon="link"></span>
+      <input id="link" placeholder="Anizium bölüm linkini yapıştır" autocomplete="off" spellcheck="false">
+      <button class="btn sade kucuk" type="button" id="yapistirBtn" title="Panodaki linki yapıştır"><span class="ik" data-ikon="pano"></span>Yapıştır</button>
+      <button class="btn ana" type="submit" id="getirBtn">Getir</button>
+    </form>
+    <p class="ipucu" id="ilkIpucu" hidden>Anizium'da bir bölümü aç, adres çubuğundaki linki kopyala ve buraya yapıştır. Linkteki <b>&amp;u=</b> numaran otomatik kaydedilir.</p>
+    <p class="ipucu" id="kisayolIpucu">İpucu: Linki sayfanın herhangi bir yerine <kbd>Ctrl</kbd>+<kbd>V</kbd> ile yapıştırabilir ya da sürükleyip bırakabilirsin.</p>
+
+    <div id="bosDurum">
+      <div id="devamBolumu" hidden>
+        <h2 class="bolum-baslik">Kaldığın yerden devam et</h2>
+        <div class="devam-liste" id="devamListe"></div>
+      </div>
+      <h2 class="bolum-baslik" id="nasilBaslik">Nasıl çalışır?</h2>
+      <div class="adimlar3">
+        <div class="adim-kart"><div class="no">1</div><b>Linki yapıştır</b><span>Anizium'da izlediğin herhangi bir bölümün linki.</span></div>
+        <div class="adim-kart"><div class="no">2</div><b>Bölümleri seç</b><span>Tıkla ya da sürükleyerek istediğin kadar seç.</span></div>
+        <div class="adim-kart"><div class="no">3</div><b>İndir, telefona at</b><span>Altyazılı iner, tek tıkla iPhone'daki VLC'ye gider.</span></div>
+      </div>
+    </div>
+
+    <div id="anime" hidden>
+      <div class="anime-bas"><h1 id="animeAd"></h1><p id="animeAlt"></p></div>
+      <div class="hap-satir" id="sezonlar"></div>
+      <div class="secenekler">
+        <div class="secenek"><span>Kalite</span><div id="kaliteSec"></div><small id="kaliteNot" class="not" hidden>Telefonda fark edilmez, dosya 2-3 kat büyük olur</small></div>
+        <div class="secenek" id="sesKutu"><span>Ses</span><div id="sesSec"></div></div>
+        <div class="secenek"><span>Altyazı</span><div class="cipler" id="altyaziSec"></div></div>
+      </div>
+
+      <div class="kart" id="bolumKart">
+        <div class="hizli">
+          <button class="btn kucuk" type="button" id="tumuBtn" title="Ctrl+A">Tümü</button>
+          <button class="btn kucuk" type="button" id="kalanBtn" title="Henüz indirilmemiş bölümleri seç">İndirilmeyenler</button>
+          <button class="btn kucuk" type="button" id="sonrasiBtn" hidden></button>
+          <button class="btn kucuk sade" type="button" id="temizleSecimBtn" title="Esc">Seçimi temizle</button>
+          <div class="sag">
+            <input class="girdi-kucuk" id="aralik" placeholder="Aralık: 1-12, 15" title="Yaz ve Enter'a bas">
+            <div id="gorunumSec"></div>
+          </div>
+        </div>
+        <div class="izgara" id="izgara"></div>
+        <div class="izgara-alt">
+          <span id="bolumAdi"></span>
+          <span class="lejant">
+            <span><i style="background:var(--vurgu)"></i>seçili</span>
+            <span><i style="background:#15161c;border:1px solid var(--ok)"></i>indirildi</span>
+            <span><i style="border:1px dashed #6b7080"></i>sırada</span>
+          </span>
+        </div>
+      </div>
+      <div class="kart film-kart" id="filmKart" hidden>
+        <span class="ik" data-ikon="film" style="width:28px;height:28px;color:var(--soluk)"></span>
+        <div><b>Film</b><div id="filmDurum" style="color:var(--soluk);font-size:14px"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= İndirilenler ======================= -->
+  <section id="sekme-liste" hidden>
+    <div id="kuyrukBolum" hidden>
+      <div class="liste-bas">
+        <h2>Şu an iniyor</h2>
+        <div class="ozet bosluk" id="ozet"></div>
+        <button class="btn kucuk sade" id="duraklatBtn"><span class="ik" data-ikon="duraklat"></span>Tümünü duraklat</button>
+        <button class="btn kucuk" id="devamBtn"><span class="ik" data-ikon="oynat"></span>Devam ettir</button>
+        <button class="btn kucuk" id="hataTekrarBtn"><span class="ik" data-ikon="yenile"></span>Hatalıları tekrar dene</button>
+      </div>
+      <div class="isler" id="isler"></div>
+    </div>
+
+    <div id="kutuphaneBolum" hidden>
+      <div class="liste-bas">
+        <h1>Kütüphane</h1>
+        <span class="kutuphane-ozet bosluk" id="kutuphaneOzet"></span>
+        <input class="girdi-kucuk" id="kutuphaneAra" placeholder="Ara…" type="search">
+        <div id="siralaSec"></div>
+        <button class="btn kucuk" id="klasorBtn" title="İndirme klasörünü aç"><span class="ik" data-ikon="klasor"></span>Klasör</button>
+      </div>
+      <div class="disk" id="disk"><div class="cubuk"><div></div></div><span></span></div>
+      <div class="serit" id="stilSerit" hidden>
+        <span class="ik" data-ikon="altyazi"></span>
+        <div class="metin"><b id="stilSeritBaslik"></b><span id="stilSeritAlt"></span></div>
+        <button class="btn kucuk ana" id="stilYenileBtn">Yeni görünüme çevir</button>
+      </div>
+      <div class="serit sakin" id="yarimSerit" hidden>
+        <span class="ik" data-ikon="cop"></span>
+        <div class="metin"><b id="yarimBaslik"></b><span>Yarıda bırakılmış ya da listeden kaldırılmış indirmeler. Kütüphanede görünmüyorlar ama yer kaplıyorlar.</span></div>
+        <button class="btn kucuk" id="yarimTemizleBtn">Temizle</button>
+      </div>
+      <div class="kutuphane" id="kutuphane"></div>
+      <div class="bos-liste" id="aramaBos" hidden>Aramaya uyan anime yok.</div>
+    </div>
+
+    <div class="bos-liste" id="listeBos">
+      <span class="ik" data-ikon="indir"></span>
+      <div>Henüz indirilen bölüm yok.</div>
+      <div style="font-size:13.5px">İndir sekmesinden bölüm seçip başlat; bitenler burada anime anime listelenir.</div>
+    </div>
+  </section>
+</main>
+
+<div class="aksiyon" id="gonderBar" hidden>
+  <div class="metin"><b id="gonderBaslik"></b><span id="gonderAlt"></span></div>
+  <button class="btn sade" id="gonderimDurdurBtn">Gönderimi durdur</button>
+  <button class="btn sade" id="secimBirakBtn" title="Esc">Seçimi temizle</button>
+  <button class="btn tehlike" id="secimSilBtn" title="Geri Dönüşüm Kutusu'na taşı"><span class="ik" data-ikon="cop"></span>Sil</button>
+  <button class="btn ana buyuk" id="seciliGonderBtn"><span class="ik" data-ikon="gonder"></span>iPhone'a gönder</button>
+</div>
+
+<div class="aksiyon" id="aksiyon" hidden>
+  <div class="metin"><b id="secimSayi">Bölüm seç</b><span id="secimOzet"></span></div>
+  <button class="btn ana buyuk" id="indirBtn" disabled><span class="ik" data-ikon="indir"></span>İndir</button>
+</div>
+
+<!-- ======================= iPhone ======================= -->
+<dialog id="telDlg">
+  <div class="dlg">
+    <h2>iPhone'a bağlan</h2>
+    <p class="alt">İndirdiğin bölümler tek tıkla telefonundaki VLC'ye gider. Telefon ve bilgisayar aynı Wi-Fi'da olmalı.</p>
+    <ol class="adim-liste">
+      <li><div><b>VLC'yi aç</b><span>App Store'dan ücretsiz VLC uygulamasını kur ve aç.</span></div></li>
+      <li><div><b>Ağ → Wi-Fi ile Paylaşım</b><span>Alttaki <b>Ağ</b> sekmesinde <b>Wi-Fi ile Paylaşım</b>'ı aç.</span></div></li>
+      <li><div><b>Adresi yaz</b><span>Altında görünen adresi aynen yaz (ör. 192.168.1.23). Sonunda <b>:8888</b> gibi bir numara varsa onu da yaz. Gönderim bitene kadar VLC ve ekran açık kalsın.</span></div></li>
+    </ol>
+    <div class="baglan">
+      <input class="girdi" id="telAdres" placeholder="192.168.1.23" autocomplete="off" spellcheck="false">
+      <button class="btn ana" id="telBaglanBtn">Bağlan</button>
+    </div>
+    <div class="sonuc" id="telSonuc"></div>
+    <details id="telSifreKutu"><summary>VLC şifre istiyor mu?</summary>
+      <div class="alan"><span>VLC şifresi<small>VLC'de uygulama şifresi açıksa gerekir.</small></span><input class="girdi" id="telSifre" type="password" autocomplete="off" style="width:160px"></div>
+    </details>
+    <div class="dlg-alt">
+      <button class="btn sade" id="telKaldirBtn" hidden>Bağlantıyı kaldır</button>
+      <button class="btn" id="telKapatBtn">Kapat</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ======================= Ayarlar ======================= -->
+<dialog id="ayarDlg">
+  <div class="dlg">
+    <h2>Ayarlar</h2>
+    <p class="alt">Değişiklikler hemen kaydedilir.</p>
+
+    <h3>Altyazı görünümü</h3>
+    <div class="onizleme" id="onizleme"><span>Hiç yaşına göre<br>bir hareket değil. Ellerini yıka.</span></div>
+    <div class="alan"><span>Boyut<small>Normal, Anizium'un telefondaki boyutu.</small></span><div id="boyutSec"></div></div>
+    <div class="alan"><span>Arka plan</span><div id="kutuSec"></div></div>
+    <div class="alan"><span>Yazı</span><div id="kalinSec"></div></div>
+    <p class="not" id="stilNot">Yeni indirilen bölümlere uygulanır. Eski bölümleri Kütüphane'den yeniden indirmeden güncelleyebilirsin.</p>
+
+    <h3>İndirme</h3>
+    <div class="alan"><span>Aynı anda inecek bölüm<small>İnternetin hızlıysa artır.</small></span><div id="eszamanliSec"></div></div>
+    <div class="alan"><span>Klasör</span>
+      <div style="display:flex;gap:6px;flex:1;max-width:320px"><input class="girdi" id="ciktiGirdi" style="flex:1"><button class="btn ikon" id="ciktiAcBtn" title="Klasörü aç" data-ikon="klasor"></button></div>
+    </div>
+
+    <h3>Genel</h3>
+    <div class="alan"><span>Bölümler<small>Kutucuklarda bölüm adları görünsün mü?</small></span><div id="gorunumAyar"></div></div>
+    <div class="alan"><span>Bitince bildirim<small>İndirme ya da gönderim bitince masaüstünde haber ver.</small></span><div id="bildirimSec"></div></div>
+
+    <details><summary>Gelişmiş</summary>
+      <div class="alan"><span>Kullanıcı numarası<small>Bölüm linkindeki &amp;u= değeri. Linkten otomatik alınır.</small></span><input class="girdi" id="kullaniciGirdi" style="width:160px" inputmode="numeric"></div>
+      <div class="alan"><span>Günlük dosyası<small>Bir sorun olursa ayrıntılar burada.</small></span><button class="btn kucuk" id="gunlukBtn">Göster</button></div>
+    </details>
+    <div class="dlg-alt"><span class="surum" id="surum"></span><button class="btn ana" id="ayarKapatBtn">Tamam</button></div>
+  </div>
+</dialog>
+
+<!-- ======================= Onay ======================= -->
+<dialog id="onayDlg">
+  <div class="dlg">
+    <h2 id="onayBaslik"></h2>
+    <p class="alt" id="onayMetin"></p>
+    <div class="dlg-alt"><button class="btn" id="onayHayir">Vazgeç</button><button class="btn ana" id="onayEvet"></button></div>
+  </div>
+</dialog>
+
+<div id="bildirimler"></div>
+<div id="birakmaAlani">Linki bırak</div>
+<div id="kapandi"><div><h2>Anindir kapandı</h2><p style="color:var(--soluk)">Tekrar açmak için Anindir'i çalıştır. Bu sekmeyi kapatabilirsin.</p></div></div>
+
+<script src="/uygulama.js"></script>
+</body>
+</html>

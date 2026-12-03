@@ -1,0 +1,17 @@
+[project]
+name = "anindir"
+version = "2.1.0"
+description = "Anizium bölümlerini altyazılı MKV olarak indirir, kütüphanede tutar ve iPhone'daki VLC'ye gönderir."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["requests>=2.31"]
+
+[project.optional-dependencies]
+gelistirme = ["pytest>=8", "pyinstaller>=6", "pillow>=10"]
+
+[project.scripts]
+anindir = "anindir.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

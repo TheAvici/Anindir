@@ -1,0 +1,19 @@
+# Kişisel veriler (kullanıcı numarası, iPhone adresi, kuyruk, günlük)
+config.json
+config.bozuk-*.json
+kuyruk.json
+*.tmp
+anindir.log*
+
+# İndirilen bölümler ve üretilen exe
+indirilenler/
+dagitim/
+build/
+*.spec
+Anindir.lnk
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
